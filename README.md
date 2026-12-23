@@ -1,6 +1,8 @@
 # connect-thread-game
 
-**连了个连** —— 一笔连数字益智游戏（微信小游戏，单 Canvas 2D，纯前端）。
+**连了个连** —— 一笔连数字益智游戏（微信 / 抖音双端小游戏，单 Canvas 2D，纯前端）。
+
+同一份代码通过平台适配层 `utils/platform.js` 自动识别运行环境：微信小游戏下调用 `wx.*`，抖音小游戏下调用 `tt.*`，无需修改业务代码。
 
 ## 玩法
 
@@ -45,6 +47,12 @@
 3. AppID 选“测试号”即可（配置中为 `touristappid`）；正式发布需换成自己的小游戏 AppID。
 4. 编译预览，手机扫码即可试玩。如果之前用小程序类型打开过本项目，请先从项目列表移除再按小游戏重新导入。
 
+## 在抖音开发者工具中运行
+
+1. 打开抖音开发者工具 → 导入项目 → 选择本目录，项目类型选「小游戏」。
+2. AppID 选“测试号”，或填入自己的抖音小游戏 AppID（`tt` 开头，需同步写入 `project.config.json` 的 `appid`）；正式发布需换成正式 AppID。
+3. 编译预览，扫码或使用真机调试即可试玩。运行时适配层会自动检测到全局 `tt` 对象并改用抖音小游戏 API（Canvas、触摸事件、本地存储、弹窗、WebAudio 音效）。
+
 ## 项目结构
 
 ```
@@ -59,6 +67,7 @@ game/engine.js                      连线规则状态机（纯逻辑，可单�
 game/solver.js                      提示求解器
 game/artwork.js                     过关风景画与烟花绘制
 game/scoring.js                     星级评定与体力返还规则
+utils/platform.js                   跨平台适配层（自动识别微信 wx.* / 抖音 tt.*）
 utils/storage.js                    本地存储（进度、模式、体力、星级）
 utils/sound.js                      WebAudio 合成音效
 tests/                              Node 单元测试
@@ -69,5 +78,11 @@ docs/superpowers/specs/             设计文档
 ## 运行测试
 
 ```bash
-node --test tests/generator.test.js tests/engine.test.js tests/solver.test.js tests/game-page.test.js tests/artwork.test.js tests/stamina.test.js tests/levels-page.test.js tests/minigame.test.js
+node --test
+```
+
+或指定文件：
+
+```bash
+node --test tests/generator.test.js tests/engine.test.js tests/solver.test.js tests/game-page.test.js tests/artwork.test.js tests/stamina.test.js tests/levels-page.test.js tests/minigame.test.js tests/platform.test.js
 ```

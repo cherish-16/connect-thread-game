@@ -4,6 +4,7 @@
 
 const LEVEL_CONFIGS = require('../config/levels.js');
 const { starsToText } = require('../game/scoring.js');
+const platform = require('../utils/platform.js');
 const storage = require('../utils/storage.js');
 const ui = require('./ui.js');
 const { PlayScene } = require('./play.js');
@@ -13,24 +14,9 @@ const HELP_TEXT = '从数字 1 开始按住滑动或依次点击，每一步只�
 class MiniGameApp {
   constructor(opts) {
     const o = opts || {};
-    const wxApi = typeof wx !== 'undefined' ? wx : null;
-    this.canvas = o.canvas || (wxApi && wxApi.createCanvas ? wxApi.createCanvas() : null);
-    let win = o.windowInfo || null;
-    if (!win && wxApi) {
-      try {
-        win = wxApi.getWindowInfo ? wxApi.getWindowInfo() : null;
-      } catch (e) {
-        win = null;
-      }
-      if (!win || !win.windowWidth) {
-        try {
-          win = wxApi.getSystemInfoSync ? wxApi.getSystemInfoSync() : null;
-        } catch (e) {
-          win = null;
-        }
-      }
-    }
-    if (!win) win = { windowWidth: 375, windowHeight: 667, pixelRatio: 1, statusBarHeight: 20 };
+    this.canvas = o.canvas || platform.createCanvas();
+    let win = o.windowInfo || platform.getWindowInfo();
+    if (!win || !win.windowWidth) win = { windowWidth: 375, windowHeight: 667, pixelRatio: 1, statusBarHeight: 20 };
     this.W = win.windowWidth || win.screenWidth || 375;
     this.H = win.windowHeight || win.screenHeight || 667;
     const dpr = win.pixelRatio || 1;
@@ -103,7 +89,7 @@ class MiniGameApp {
   }
 
   _bindInput() {
-    if (typeof wx === 'undefined') return;
+    if (!platform.getApi()) return;
     const getPoint = (e) => {
       const t = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
       if (!t) return null;
@@ -112,10 +98,10 @@ class MiniGameApp {
       if (typeof x !== 'number' || typeof y !== 'number') return null;
       return { x, y };
     };
-    if (wx.onTouchStart) wx.onTouchStart((e) => { const p = getPoint(e); if (p) this.onTouchStart(p.x, p.y); });
-    if (wx.onTouchMove) wx.onTouchMove((e) => { const p = getPoint(e); if (p) this.onTouchMove(p.x, p.y); });
-    if (wx.onTouchEnd) wx.onTouchEnd((e) => { const p = getPoint(e); this.onTouchEnd(p ? p.x : 0, p ? p.y : 0); });
-    if (wx.onTouchCancel) wx.onTouchCancel((e) => { const p = getPoint(e); this.onTouchEnd(p ? p.x : 0, p ? p.y : 0); });
+    platform.onTouchStart((e) => { const p = getPoint(e); if (p) this.onTouchStart(p.x, p.y); });
+    platform.onTouchMove((e) => { const p = getPoint(e); if (p) this.onTouchMove(p.x, p.y); });
+    platform.onTouchEnd((e) => { const p = getPoint(e); this.onTouchEnd(p ? p.x : 0, p ? p.y : 0); });
+    platform.onTouchCancel((e) => { const p = getPoint(e); this.onTouchEnd(p ? p.x : 0, p ? p.y : 0); });
   }
 
   start() {
@@ -183,23 +169,18 @@ class MiniGameApp {
   }
 
   showModal(title, content, onConfirm) {
-    if (typeof wx !== 'undefined' && typeof wx.showModal === 'function') {
-      wx.showModal({
-        title,
-        content,
-        showCancel: false,
-        confirmText: '知道了',
-        success: () => { if (onConfirm) onConfirm(); },
-      });
-    } else if (onConfirm) {
-      onConfirm();
-    }
+    const shown = platform.showModal({
+      title,
+      content,
+      showCancel: false,
+      confirmText: '知道了',
+      success: () => { if (onConfirm) onConfirm(); },
+    });
+    if (!shown && onConfirm) onConfirm();
   }
 
   toast(title) {
-    if (typeof wx !== 'undefined' && typeof wx.showToast === 'function') {
-      wx.showToast({ title, icon: 'none' });
-    }
+    platform.showToast({ title, icon: 'none' });
   }
 
   // ---------- 首页 ----------

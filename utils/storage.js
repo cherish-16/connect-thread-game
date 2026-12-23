@@ -1,6 +1,9 @@
 // utils/storage.js
-// 本地进度存储（wx.Storage）；在 Node 测试环境中自动退化为内存实现。
+// 本地进度存储（微信 wx.Storage / 抖音 tt.Storage 统一经 platform 调用）；
+// 在 Node 测试环境中自动退化为内存实现。
 'use strict';
+
+const platform = require('./platform.js');
 
 const KEY_LEVEL = 'ctl_current_level';
 const KEY_UNLOCKED = 'ctl_unlocked_level';
@@ -17,9 +20,10 @@ const STAMINA_COST = 5;
 let memory = {};
 
 function getStorage(key) {
-  if (typeof wx !== 'undefined' && wx.getStorageSync) {
+  const api = platform.getApi();
+  if (api && typeof api.getStorageSync === 'function') {
     try {
-      return wx.getStorageSync(key);
+      return api.getStorageSync(key);
     } catch (e) {
       return memory[key];
     }
@@ -28,9 +32,10 @@ function getStorage(key) {
 }
 
 function setStorage(key, value) {
-  if (typeof wx !== 'undefined' && wx.setStorageSync) {
+  const api = platform.getApi();
+  if (api && typeof api.setStorageSync === 'function') {
     try {
-      wx.setStorageSync(key, value);
+      api.setStorageSync(key, value);
       return;
     } catch (e) {
       // fallthrough to memory

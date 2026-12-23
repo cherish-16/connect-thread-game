@@ -1,6 +1,9 @@
 // utils/sound.js
-// 音效：用 WebAudioContext 实时合成音调（无需音频文件）；不支持时静默降级。
+// 音效：用 WebAudioContext（微信 wx / 抖音 tt，经 platform 适配）实时合成音调（无需音频文件）；
+// 平台不支持时静默降级。
 'use strict';
+
+const platform = require('./platform.js');
 
 let audioCtx = null;
 let audioUnavailable = false;
@@ -8,9 +11,10 @@ let audioUnavailable = false;
 function getCtx() {
   if (audioCtx || audioUnavailable) return audioCtx;
   try {
-    if (typeof wx !== 'undefined' && typeof wx.createWebAudioContext === 'function') {
-      audioCtx = wx.createWebAudioContext();
-      if (audioCtx && audioCtx.state === 'suspended' && typeof audioCtx.resume === 'function') {
+    const ctx = platform.createWebAudioContext();
+    if (ctx) {
+      audioCtx = ctx;
+      if (audioCtx.state === 'suspended' && typeof audioCtx.resume === 'function') {
         try { audioCtx.resume(); } catch (e) {}
       }
     } else {
