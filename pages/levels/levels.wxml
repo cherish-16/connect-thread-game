@@ -1,0 +1,36 @@
+<view class="levelsPage">
+  <view class="summary">
+    <view class="sumItem">
+      <view class="sumValue">{{unlocked + 1}} / {{levelCount}}</view>
+      <view class="sumLabel">已解锁关卡</view>
+    </view>
+    <view class="sumItem">
+      <view class="sumValue">{{totalStars}} / {{maxStars}}</view>
+      <view class="sumLabel">累计星星</view>
+    </view>
+    <view class="sumItem">
+      <view class="sumValue">⚡ {{stamina}} / 30</view>
+      <view class="sumLabel">当前体力</view>
+    </view>
+  </view>
+
+  <view class="grid">
+    <view
+      class="card {{item.unlocked ? '' : 'locked'}} {{item.current ? 'current' : ''}}"
+      wx:for="{{levels}}"
+      wx:key="index"
+      data-index="{{item.index}}"
+      bindtap="onTapLevel"
+    >
+      <view class="cardTop">
+        <view class="no">第 {{item.no}} 关</view>
+        <view class="lockTag" wx:if="{{!item.unlocked}}">未解锁</view>
+        <view class="curTag" wx:elif="{{item.current}}">当前</view>
+      </view>
+      <view class="spec">{{item.size}} · {{item.k}} 空格</view>
+      <view class="limit">⏱ {{item.time}}</view>
+      <view class="stars" wx:if="{{item.unlocked}}">{{item.starText}}</view>
+      <view class="stars lockedStars" wx:else>☆☆☆</view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,73 @@
+<view class="game">
+  <view class="hudBar">
+    <view class="timer {{timeWarn ? 'warn' : ''}}">⏱ {{timeText}}</view>
+    <view class="staminaChip">⚡ 体力 {{stamina}} / 30</view>
+  </view>
+
+  <view class="topbar">
+    <view class="info">
+      <view class="level">{{titleText}}</view>
+      <view class="meta">{{rows}}×{{cols}} · {{k}} 空格 · 已连 {{currentNumber}} / {{total}}</view>
+    </view>
+    <view class="topbtns">
+      <view class="ghostBtn" wx:if="{{currentNumber > 1}}" bindtap="onUndo">撤销</view>
+      <view class="ghostBtn" bindtap="onToggleMode">{{mode === 'click' ? '点击' : '拖动'}}</view>
+      <view class="reset" bindtap="onReset">重置</view>
+    </view>
+  </view>
+
+  <!-- 失败弹窗放在棋盘上方（与画布不重叠，避免 Canvas 原生组件遮挡导致按钮点不到） -->
+  <view class="failPanel" wx:if="{{status === 'lost' && showResult}}">
+    <view class="dialog lost">
+      <view class="dlgTitle">挑战失败</view>
+      <view class="dlgDesc">{{failReason}}</view>
+      <view class="dlgBtns">
+        <button class="dlgBtn primary" bindtap="onRetry">再来一次（-5 体力）</button>
+        <button class="dlgBtn ghost" bindtap="onNewBoard">换个棋盘（-5 体力）</button>
+        <button class="dlgBtn ghost" bindtap="onBackHome">返回主菜单</button>
+      </view>
+    </view>
+  </view>
+
+  <view class="boardWrap {{showWinArt || (status === 'lost' && showResult) ? 'boardHidden' : ''}}">
+    <canvas type="2d" id="board" class="board" disable-scroll="true"
+      bindtouchstart="onTouchStart" bindtouchmove="onTouchMove" bindtouchend="onTouchEnd" bindtouchcancel="onTouchEnd"></canvas>
+  </view>
+
+  <block wx:if="{{challenge && status !== 'lost'}}">
+    <view class="hint memory" wx:if="{{memoryCountdown > 0}}">记住数字！{{memoryCountdown}} 秒后全部隐藏</view>
+    <view class="hint warn" wx:elif="{{status === 'playing' && deadEnd}}">{{deadHint}}</view>
+    <view class="hint memory" wx:else>数字已隐藏，凭记忆从 1 连到 {{total}}</view>
+  </block>
+  <block wx:elif="{{!challenge && status !== 'lost'}}">
+    <view class="hint" wx:if="{{status === 'idle'}}">{{idleHint}}</view>
+    <view class="hint warn" wx:if="{{status === 'playing' && deadEnd}}">{{deadHint}}</view>
+    <view class="hint" wx:if="{{status === 'playing' && !deadEnd}}">{{playingHint}}</view>
+  </block>
+
+  <view class="toolbar" wx:if="{{!challenge && status !== 'lost'}}">
+    <button class="toolBtn" bindtap="onHint">提示</button>
+    <button class="toolBtn" bindtap="onToggleAnswer">{{showAnswer ? '隐藏答案' : '显示答案'}}</button>
+  </view>
+
+  <!-- 过关：图片铺满作为弹窗背景，弹窗浮在图片上方 -->
+  <view class="winOverlay" wx:if="{{showWinArt}}">
+    <view class="winBackdrop">
+      <canvas type="2d" id="artCanvas" class="artCanvas {{showWinDialog ? 'artHidden' : ''}}" disable-scroll="true"></canvas>
+      <image wx:if="{{showWinDialog && winBg}}" class="winBg" src="{{winBg}}" mode="aspectFill"></image>
+      <view class="winShade" wx:if="{{showWinDialog}}"></view>
+    </view>
+    <view class="winPanel" wx:if="{{showWinDialog}}">
+      <view class="dlgTitle">恭喜过关！</view>
+      <view class="winStars">{{starText}}</view>
+      <view class="dlgDesc">{{titleText}} · 一笔连到了 {{total}}</view>
+      <view class="dlgDesc refund" wx:if="{{refundText}}">{{refundText}}</view>
+      <view class="winBtns">
+        <button class="dlgBtn primary" wx:if="{{challenge}}" bindtap="onNext">再来一局</button>
+        <button class="dlgBtn primary" wx:if="{{!challenge && !isLastLevel}}" bindtap="onNext">下一关</button>
+        <button class="dlgBtn primary" wx:if="{{!challenge && isLastLevel}}" bindtap="onNext">完成挑战</button>
+        <button class="dlgBtn ghost" bindtap="onBackHome">返回主菜单</button>
+      </view>
+    </view>
+  </view>
+</view>

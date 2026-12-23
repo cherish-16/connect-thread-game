@@ -1,0 +1,110 @@
+.levelsPage {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 28rpx 32rpx 60rpx;
+}
+
+.summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding: 24rpx 20rpx;
+  border-radius: 24rpx;
+  background: #232d4b;
+  margin-bottom: 28rpx;
+}
+
+.sumItem {
+  flex: 1;
+  text-align: center;
+}
+
+.sumValue {
+  font-size: 30rpx;
+  font-weight: 800;
+  color: #ffd166;
+}
+
+.sumLabel {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: #9aa6c8;
+}
+
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.card {
+  width: 334rpx;
+  box-sizing: border-box;
+  margin-bottom: 22rpx;
+  padding: 24rpx 24rpx 22rpx;
+  border-radius: 24rpx;
+  background: #28324f;
+  border: 2rpx solid transparent;
+}
+
+.card.current {
+  border-color: #ffb347;
+}
+
+.card.locked {
+  background: #1c243d;
+  opacity: 0.62;
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.no {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #e8ecf8;
+}
+
+.curTag,
+.lockTag {
+  font-size: 20rpx;
+  padding: 4rpx 12rpx;
+  border-radius: 999rpx;
+}
+
+.curTag {
+  background: rgba(255, 179, 71, 0.18);
+  color: #ffb347;
+}
+
+.lockTag {
+  background: rgba(154, 166, 200, 0.16);
+  color: #9aa6c8;
+}
+
+.spec {
+  margin-top: 14rpx;
+  font-size: 24rpx;
+  color: #b8c2de;
+}
+
+.limit {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #7dd3fc;
+}
+
+.stars {
+  margin-top: 12rpx;
+  font-size: 32rpx;
+  letter-spacing: 4rpx;
+  color: #ffd166;
+  line-height: 1.2;
+}
+
+.lockedStars {
+  color: #5d688a;
+}

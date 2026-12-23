@@ -1,0 +1,142 @@
+.home {
+  min-height: 100vh;
+  padding: 120rpx 56rpx 60rpx;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 60rpx;
+}
+
+.logo {
+  width: 180rpx;
+  height: 180rpx;
+  border-radius: 44rpx;
+  background: linear-gradient(145deg, #ffb347, #ff7a59);
+  color: #1b2440;
+  font-size: 110rpx;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 18rpx 50rpx rgba(255, 122, 89, 0.35);
+}
+
+.title {
+  margin-top: 40rpx;
+  font-size: 64rpx;
+  font-weight: 800;
+  letter-spacing: 4rpx;
+}
+
+.subtitle {
+  margin-top: 16rpx;
+  font-size: 28rpx;
+  color: #9aa6c8;
+}
+
+.statusBar {
+  margin-top: 44rpx;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  padding: 24rpx 30rpx;
+  box-sizing: border-box;
+  border-radius: 24rpx;
+  background: #232d4b;
+}
+
+.staminaBox {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.staminaLine {
+  display: flex;
+  align-items: baseline;
+  gap: 14rpx;
+}
+
+.staminaLabel {
+  font-size: 28rpx;
+  color: #ffd166;
+  font-weight: 600;
+}
+
+.staminaValue {
+  font-size: 36rpx;
+  font-weight: 800;
+  color: #e8ecf8;
+}
+
+.staminaSub {
+  font-size: 22rpx;
+  color: #9aa6c8;
+}
+
+.starsBox {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8rpx;
+}
+
+.starsText {
+  font-size: 34rpx;
+  letter-spacing: 4rpx;
+  color: #ffd166;
+  line-height: 1.1;
+}
+
+.staminaTip {
+  margin-top: 16rpx;
+  font-size: 22rpx;
+  color: #7d88a8;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+  margin-bottom: 40rpx;
+}
+
+.btn {
+  width: 100%;
+  height: 96rpx;
+  line-height: 96rpx;
+  border-radius: 24rpx;
+  font-size: 32rpx;
+  font-weight: 600;
+  border: none;
+}
+
+.btn::after {
+  border: none;
+}
+
+.btn.primary {
+  background: linear-gradient(135deg, #ffb347, #ff7a59);
+  color: #1b2440;
+  box-shadow: 0 12rpx 30rpx rgba(255, 122, 89, 0.3);
+}
+
+.btn.ghost {
+  background: #28324f;
+  color: #e8ecf8;
+}
+
+.btn.challenge {
+  background: linear-gradient(135deg, #7c3aed, #38bdf8);
+  color: #ffffff;
+  box-shadow: 0 12rpx 30rpx rgba(124, 58, 237, 0.3);
+}

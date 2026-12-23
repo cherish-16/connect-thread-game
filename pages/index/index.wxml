@@ -1,0 +1,29 @@
+<view class="home">
+  <view class="hero">
+    <view class="logo">连</view>
+    <view class="title">连了个连</view>
+    <view class="subtitle">从 1 一笔连到最大值</view>
+    <view class="statusBar">
+      <view class="staminaBox">
+        <view class="staminaLine">
+          <text class="staminaLabel">⚡ 体力</text>
+          <text class="staminaValue">{{stamina}} / {{staminaMax}}</text>
+        </view>
+        <view class="staminaSub" wx:if="{{!staminaFull}}">{{regenText}} 恢复</view>
+        <view class="staminaSub" wx:else>体力已满</view>
+      </view>
+      <view class="starsBox" wx:if="{{currentStars > 0}}">
+        <view class="staminaSub">第 {{currentLevel + 1}} 关最佳</view>
+        <view class="starsText">{{currentStarsText}}</view>
+      </view>
+    </view>
+    <view class="staminaTip">每 6 分钟恢复 1 点 · 每次挑战 -5 · 3 星全额返还</view>
+  </view>
+
+  <view class="actions">
+    <button class="btn primary" bindtap="onContinue">{{continueLabel}}</button>
+    <button class="btn challenge" bindtap="onChallenge">挑战关卡（记忆模式）{{challengeBestText}}</button>
+    <button class="btn ghost" bindtap="onSelectLevel">选择关卡（已解锁 {{unlocked + 1}} / {{levelCount}}）</button>
+    <button class="btn ghost" bindtap="onShowHelp">玩法说明</button>
+  </view>
+</view>

@@ -1,0 +1,372 @@
+.game {
+  height: 100vh;
+  box-sizing: border-box;
+  padding: 28rpx 32rpx 40rpx;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-bottom: 24rpx;
+}
+
+.info {
+  flex: 1;
+  min-width: 0;
+}
+
+.level {
+  font-size: 38rpx;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.meta {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #9aa6c8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hudBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-bottom: 16rpx;
+  padding: 14rpx 24rpx;
+  border-radius: 18rpx;
+  background: #1a2238;
+  flex-shrink: 0;
+}
+
+.timer {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #7dd3fc;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.timer.warn {
+  color: #ff8a7a;
+}
+
+.staminaChip {
+  font-size: 26rpx;
+  color: #ffd166;
+  white-space: nowrap;
+}
+
+.reset {
+  margin: 0;
+  height: 64rpx;
+  line-height: 64rpx;
+  padding: 0 24rpx;
+  border-radius: 18rpx;
+  background: #28324f;
+  color: #e8ecf8;
+  font-size: 26rpx;
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.topbtns {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  flex-shrink: 0;
+}
+
+.ghostBtn {
+  margin: 0;
+  height: 64rpx;
+  line-height: 64rpx;
+  padding: 0 22rpx;
+  border-radius: 18rpx;
+  background: #28324f;
+  color: #ffb347;
+  font-size: 26rpx;
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.failPanel {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20rpx;
+  flex-shrink: 0;
+}
+
+.failPanel .dialog {
+  width: 640rpx;
+  padding: 30rpx 36rpx 28rpx;
+}
+
+.failPanel .dlgTitle {
+  font-size: 44rpx;
+}
+
+.failPanel .dlgDesc {
+  margin-top: 10rpx;
+  font-size: 25rpx;
+}
+
+.failPanel .dlgBtns {
+  margin-top: 22rpx;
+  gap: 14rpx;
+}
+
+.failPanel .dlgBtn {
+  height: 74rpx;
+  line-height: 74rpx;
+  font-size: 28rpx;
+}
+
+.boardWrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 弹窗显示时隐藏棋盘 Canvas（原生组件层级高于普通 view，不隐藏会挡住并拦截按钮点击） */
+.boardHidden {
+  display: none;
+}
+
+.board {
+  width: 680rpx;
+  height: 680rpx;
+}
+
+.hint {
+  text-align: center;
+  font-size: 26rpx;
+  color: #9aa6c8;
+  height: 48rpx;
+  line-height: 48rpx;
+}
+
+.hint.warn {
+  color: #ff8a7a;
+}
+
+.hint.memory {
+  color: #ffd166;
+  font-weight: 600;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: center;
+  gap: 24rpx;
+  margin-top: 12rpx;
+}
+
+.toolBtn {
+  margin: 0;
+  height: 72rpx;
+  line-height: 72rpx;
+  padding: 0 44rpx;
+  border-radius: 20rpx;
+  background: #28324f;
+  color: #7dd3fc;
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.toolBtn::after {
+  border: none;
+}
+
+.overlay {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(10, 14, 28, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.overlay.center {
+  z-index: 30;
+}
+
+.winOverlay {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: #0b1020;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.winBackdrop {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(160deg, #1b2440, #0b1020);
+}
+
+.artCanvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 弹窗出现后隐藏原生 Canvas，改由导出图片作背景，避免遮挡/拦截按钮点击 */
+.artHidden {
+  display: none;
+}
+
+.winBg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  animation: winBgIn 0.5s ease-out both;
+}
+
+@keyframes winBgIn {
+  from { transform: scale(1.06); opacity: 0.6; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.winShade {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(180deg, rgba(8, 12, 26, 0.28), rgba(8, 12, 26, 0.62));
+}
+
+.winPanel {
+  position: relative;
+  z-index: 2;
+  width: 600rpx;
+  border-radius: 32rpx;
+  background: rgba(35, 45, 75, 0.92);
+  padding: 42rpx 36rpx 36rpx;
+  box-sizing: border-box;
+  text-align: center;
+  box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.45);
+}
+
+.winBtns {
+  margin-top: 32rpx;
+  display: flex;
+  gap: 20rpx;
+}
+
+.winBtns .dlgBtn {
+  flex: 1;
+  margin: 0;
+  height: 88rpx;
+  line-height: 88rpx;
+}
+
+.dialog {
+  width: 560rpx;
+  border-radius: 32rpx;
+  background: #232d4b;
+  padding: 56rpx 44rpx 44rpx;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.dlgTitle {
+  font-size: 52rpx;
+  font-weight: 800;
+}
+
+.dialog.won .dlgTitle {
+  color: #ffb347;
+}
+
+.dialog.lost .dlgTitle {
+  color: #ff8a7a;
+}
+
+.dlgDesc {
+  margin-top: 20rpx;
+  font-size: 28rpx;
+  color: #b8c2de;
+}
+
+.dlgDesc.refund {
+  margin-top: 10rpx;
+  font-size: 26rpx;
+  color: #ffd166;
+}
+
+.winStars {
+  margin-top: 14rpx;
+  font-size: 52rpx;
+  letter-spacing: 8rpx;
+  color: #ffd166;
+  line-height: 1.2;
+}
+
+.dlgBtns {
+  margin-top: 44rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.dlgBtn {
+  height: 88rpx;
+  line-height: 88rpx;
+  border-radius: 22rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.dlgBtn::after {
+  border: none;
+}
+
+.dlgBtn.primary {
+  background: linear-gradient(135deg, #ffb347, #ff7a59);
+  color: #1b2440;
+}
+
+.dlgBtn.ghost {
+  background: #2c3757;
+  color: #e8ecf8;
+}
