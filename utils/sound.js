@@ -2,14 +2,17 @@
 // 音效：用 WebAudioContext 实时合成音调（无需音频文件）；不支持时静默降级。
 'use strict';
 
+const platform = require('../minigame/platform.js');
+
 let audioCtx = null;
 let audioUnavailable = false;
 
 function getCtx() {
   if (audioCtx || audioUnavailable) return audioCtx;
   try {
-    if (typeof wx !== 'undefined' && typeof wx.createWebAudioContext === 'function') {
-      audioCtx = wx.createWebAudioContext();
+    const api = platform.getApi();
+    if (api && typeof api.createWebAudioContext === 'function') {
+      audioCtx = api.createWebAudioContext();
       if (audioCtx && audioCtx.state === 'suspended' && typeof audioCtx.resume === 'function') {
         try { audioCtx.resume(); } catch (e) {}
       }

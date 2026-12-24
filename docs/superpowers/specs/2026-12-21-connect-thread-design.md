@@ -1,4 +1,4 @@
-# 连了个连（connect-thread-game）设计文档
+# 连不了个线（connect-thread-game）设计文档
 
 日期：2026-12-21
 形态：原生微信小程序（WXML/WXSS/JS + Canvas 2D），纯前端、无后端，进度存本地 Storage。

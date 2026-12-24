@@ -1,7 +1,7 @@
 <view class="home">
   <view class="hero">
-    <view class="logo">连</view>
-    <view class="title">连了个连</view>
+    <image class="logo" src="/images/logo.jpg" mode="aspectFill"></image>
+    <view class="title">连不了个线</view>
     <view class="subtitle">从 1 一笔连到最大值</view>
     <view class="statusBar">
       <view class="staminaBox">

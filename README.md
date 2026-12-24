@@ -1,6 +1,6 @@
 # connect-thread-game
 
-**连了个连** —— 一笔连数字益智游戏（微信小游戏，单 Canvas 2D，纯前端）。
+**连不了个线** —— 一笔连数字益智游戏（微信 / 抖音小游戏，单 Canvas 2D，纯前端）。
 
 ## 玩法
 
@@ -12,7 +12,8 @@
   - **点击模式**：依次点击数字 1、2、3… 即可连线（适合电脑鼠标/手机点按），点上一格可撤销。
   - **拖动模式**：按住数字 1 不放，拖到下一个数字格继续连线，拖回上一格撤销。
 - 初始格子均为白色；每连上一格会变色（彩虹渐变）、有弹跳 + 光环反馈并播放音效（音高随步数升高，WebAudio 实时合成，无音频文件）。
-- 全部连完后播放全屏风景画揭示动画 + 烟花，并弹出「恭喜过关！」弹窗，提供「下一关」和「返回主菜单」按钮。
+- 界面采用浅色治愈风（米白底色 + 柔和暖橙/淡紫/天蓝点缀，白色圆角卡片），整体轻松柔和。
+- 全部连完后播放全屏过关图片揭示动画 + 烟花，并弹出「恭喜过关！」弹窗，提供「下一关」和「返回主菜单」按钮。过关图片由连线后的格子颜色拼接而成：每格使用它连上后变成的颜色，左右镜像排布，再叠加太阳、飞鸟、花丛、暗角等风景元素，形成一幅由棋盘拼出的马赛克风景画。
 - 辅助按钮（游戏页棋盘下方）：
   - **提示**：高亮下一步该连接的格子（黄色脉冲光圈），按下后约 2.8 秒消失；走错时提示当前路线走不通。
   - **显示答案 / 隐藏答案**：在棋盘上用蓝色虚线和起终点标记显示完整解路径，空格处显示它应填的数字；显示答案时暂停操作。
@@ -52,6 +53,7 @@ game.js / game.json                 小游戏入口（启动 minigame/main.js）
 minigame/main.js                    单画布主程序：首页 / 选关页 / 场景切换 / 触摸分发
 minigame/play.js                    游戏场景：连线、倒计时、体力、星级、挑战关卡与弹窗
 minigame/ui.js                      Canvas 绘制辅助（按钮、圆角、文字、换行等）
+minigame/platform.js                跨平台 API 适配（优先抖音 tt，其次微信 wx）
 config/levels.js                    关卡配置（rows, cols, k, timeLimit）
 config/challenge.js                 挑战关卡（记忆模式）配置
 game/generator.js                   随机棋盘生成 + 校验
@@ -66,8 +68,21 @@ pages/                              旧版小程序页面（保留作参考，�
 docs/superpowers/specs/             设计文档
 ```
 
+## 发布到抖音小游戏
+
+本项目已通过 `minigame/platform.js` 兼容抖音小游戏 API（`tt.*`，同时保留微信 `wx.*`），同一套代码可用于两个平台：
+
+1. 在抖音开放平台注册「小游戏」并创建应用，获得 `tt` 开头的 AppID。
+2. 打开抖音开发者工具 → 导入项目 → 选择本目录，项目类型选择「小游戏」（`game.json` + `game.js` 结构）。
+3. 在导入/项目设置里把 AppID 换成你的抖音小游戏 AppID；如工具改写 `project.config.json` 的 `appid`，微信端使用时再换回即可。
+4. 在开发者工具中真机调试确认无误后上传代码，到抖音开放平台提交审核并发布。
+
+注意：
+- 当前工程是**小游戏**结构（单 Canvas，`game.js` / `game.json`），对应抖音的「小游戏」类目；如果要在抖音发布成普通「小程序」（TTML 页面结构），需要另外编写小程序页面版本。
+- 抖音小游戏若不支持 `tt.createWebAudioContext`，音效会自动静默降级；需要声音可改用 `tt.createInnerAudioContext` 配合音频文件。
+
 ## 运行测试
 
 ```bash
-node --test tests/generator.test.js tests/engine.test.js tests/solver.test.js tests/game-page.test.js tests/artwork.test.js tests/stamina.test.js tests/levels-page.test.js tests/minigame.test.js
+node --test tests/generator.test.js tests/engine.test.js tests/solver.test.js tests/game-page.test.js tests/artwork.test.js tests/stamina.test.js tests/levels-page.test.js tests/minigame.test.js tests/douyin.test.js
 ```

@@ -46,6 +46,24 @@ test('artwork: 烟花动画 update/draw 不报错', () => {
   assert.ok(ctx.calls.length > 10);
 });
 
+test('artwork: 过关拼图按连线颜色绘制，每格颜色来自 stepColor，且无网格时返回 false', () => {
+  const ctx = createFullCtx();
+  const grid = [
+    [1, 2, 3],
+    [4, 5, 6],
+    [7, 8, 9],
+  ];
+  const ok = artwork.drawGridPicture(ctx, 375, 375, grid, 2);
+  assert.strictEqual(ok, true);
+  // 共有 9 个格子的 fillRect（每格先铺底色再叠高光/阴影）
+  assert.ok(ctx.calls.filter((c) => c === 'fillRect').length >= 9);
+  // 同一数字在不同关卡下颜色一致（与棋盘 stepColor 共用）
+  assert.strictEqual(artwork.stepColor(1, 9), 'hsl(8, 68%, 66%)');
+  assert.strictEqual(artwork.stepColor(9, 9), 'hsl(308, 68%, 66%)');
+  assert.strictEqual(artwork.drawGridPicture(ctx, 100, 100, null, 0), false);
+  assert.strictEqual(artwork.drawGridPicture(ctx, 100, 100, [], 0), false);
+});
+
 test('sound: 在没有 WebAudio 的环境下静默降级不报错', () => {
   assert.doesNotThrow(() => {
     sound.playConnect(1);

@@ -18,13 +18,8 @@
   width: 180rpx;
   height: 180rpx;
   border-radius: 44rpx;
-  background: linear-gradient(145deg, #ffb347, #ff7a59);
-  color: #1b2440;
-  font-size: 110rpx;
-  font-weight: 800;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background: #fff7ec;
+  display: block;
   box-shadow: 0 18rpx 50rpx rgba(255, 122, 89, 0.35);
 }
 

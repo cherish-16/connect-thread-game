@@ -87,8 +87,8 @@ function useFixedPuzzle(page, puzzle) {
 function centerOf(page, p) {
   const g = page._computeGeom();
   return {
-    x: g.offX + (p.c + 0.5) * g.cell,
-    y: g.offY + (p.r + 0.5) * g.cell,
+    x: g.offX + (p.c + 0.5) * g.cellW,
+    y: g.offY + (p.r + 0.5) * g.cellH,
   };
 }
 

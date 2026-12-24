@@ -47,10 +47,9 @@ function roundRect(ctx, x, y, w, h, r) {
 }
 
 // 第 step 步（从 1 开始）连上后的颜色：沿色相环渐变的彩虹色
+// 第 step 步（从 1 开始）连上后的颜色：与过关拼图共用的彩虹渐变（柔和浅色）
 function stepColor(step, total) {
-  const t = total > 1 ? (step - 1) / (total - 1) : 0;
-  const hue = Math.round(8 + t * 300) % 360;
-  return 'hsl(' + hue + ', 74%, 58%)';
+  return artwork.stepColor(step, total);
 }
 
 Page({
@@ -99,6 +98,7 @@ Page({
     this._frameScheduled = false;
     this._artRunning = false;
     this._winTimer = null;
+    this._winGrid = null;
     this._timerId = null;
     this.attemptStart = 0;
     this.timeLimitMs = 0;
@@ -210,6 +210,30 @@ Page({
       }
       cb();
     });
+  },
+
+  // 过关拼图用的数字网格：已连上的格子取动态数字（含空格填充值），未连上的数字格取原数字
+  _buildGrid() {
+    const puzzle = this.puzzle;
+    if (!puzzle) return null;
+    const eng = this.engine;
+    const rows = puzzle.rows;
+    const cols = puzzle.cols;
+    const grid = [];
+    for (let r = 0; r < rows; r++) {
+      const row = [];
+      for (let c = 0; c < cols; c++) {
+        const raw = puzzle.grid[r][c];
+        if (raw === 0) {
+          const key = r + ',' + c;
+          row.push(eng && eng.assigned && eng.assigned[key] ? eng.assigned[key] : 0);
+        } else {
+          row.push(raw);
+        }
+      }
+      grid.push(row);
+    }
+    return grid;
   },
 
   loadLevel(levelIndex) {
@@ -401,17 +425,27 @@ Page({
   },
 
   // ---------- 绘制 ----------
+  // 格子允许按行/列方向适度拉伸（最大 1.3 倍），让棋盘尽量铺满画布
   _computeGeom() {
     const W = this.width || 0;
     const H = this.height || 0;
     const rows = this.puzzle ? this.puzzle.rows : 1;
     const cols = this.puzzle ? this.puzzle.cols : 1;
     const pad = 10;
-    const cell = Math.max(0, Math.min((W - pad * 2) / cols, (H - pad * 2) / rows));
-    const gridW = cell * cols;
-    const gridH = cell * rows;
+    let cellW = Math.max(0, (W - pad * 2) / cols);
+    let cellH = Math.max(0, (H - pad * 2) / rows);
+    const base = Math.min(cellW, cellH);
+    if (base > 0) {
+      const cap = base * 1.3;
+      if (cellW > cap) cellW = cap;
+      if (cellH > cap) cellH = cap;
+    }
+    const gridW = cellW * cols;
+    const gridH = cellH * rows;
     return {
-      cell,
+      cell: Math.min(cellW, cellH),
+      cellW,
+      cellH,
       offX: (W - gridW) / 2,
       offY: (H - gridH) / 2,
       rows,
@@ -459,12 +493,14 @@ Page({
     for (let r = 0; r < g.rows; r++) {
       for (let c = 0; c < g.cols; c++) {
         const key = r + ',' + c;
-        const cx = g.offX + (c + 0.5) * g.cell;
-        const cy = g.offY + (r + 0.5) * g.cell;
-        const gap = g.cell * 0.08;
-        let x = g.offX + c * g.cell + gap;
-        let y = g.offY + r * g.cell + gap;
-        let size = g.cell - gap * 2;
+        const cx = g.offX + (c + 0.5) * g.cellW;
+        const cy = g.offY + (r + 0.5) * g.cellH;
+        const gapX = g.cellW * 0.08;
+        const gapY = g.cellH * 0.08;
+        let x = g.offX + c * g.cellW + gapX;
+        let y = g.offY + r * g.cellH + gapY;
+        let sizeW = g.cellW - gapX * 2;
+        let sizeH = g.cellH - gapY * 2;
         const radius = g.cell * 0.18;
 
         const step = Object.prototype.hasOwnProperty.call(visited, key) ? visited[key] : 0;
@@ -491,14 +527,16 @@ Page({
           // 连上时“略微变大再回弹”，形成一格一格的连接感
           const t = Math.min(1, (now - pop.start) / POP_MS);
           const scale = 1 + 0.12 * Math.sin(Math.PI * t);
-          const ns = size * scale;
-          x -= (ns - size) / 2;
-          y -= (ns - size) / 2;
-          size = ns;
+          const nsW = sizeW * scale;
+          const nsH = sizeH * scale;
+          x -= (nsW - sizeW) / 2;
+          y -= (nsH - sizeH) / 2;
+          sizeW = nsW;
+          sizeH = nsH;
         }
 
         // 格子底色
-        roundRect(ctx, x, y, size, size, radius * (size / (g.cell - gap * 2)));
+        roundRect(ctx, x, y, sizeW, sizeH, radius * ((sizeW + sizeH) / (g.cellW + g.cellH - (gapX + gapY) * 2)));
         if (isVisited) {
           ctx.fillStyle = isDead ? COLOR.dead : stepColor(step, total);
           ctx.fill();
@@ -608,8 +646,8 @@ Page({
       ctx.beginPath();
       for (let i = 0; i < path.length; i++) {
         const p = path[i];
-        const px = g.offX + (p.c + 0.5) * g.cell;
-        const py = g.offY + (p.r + 0.5) * g.cell;
+        const px = g.offX + (p.c + 0.5) * g.cellW;
+        const py = g.offY + (p.r + 0.5) * g.cellH;
         if (i === 0) ctx.moveTo(px, py);
         else ctx.lineTo(px, py);
       }
@@ -630,8 +668,8 @@ Page({
       ctx.beginPath();
       for (let i = 0; i < sol.length; i++) {
         const p = sol[i];
-        const px = g.offX + (p.c + 0.5) * g.cell;
-        const py = g.offY + (p.r + 0.5) * g.cell;
+        const px = g.offX + (p.c + 0.5) * g.cellW;
+        const py = g.offY + (p.r + 0.5) * g.cellH;
         if (i === 0) ctx.moveTo(px, py);
         else ctx.lineTo(px, py);
       }
@@ -642,11 +680,11 @@ Page({
       const lastP = sol[total - 1];
       ctx.fillStyle = '#10b981';
       ctx.beginPath();
-      ctx.arc(g.offX + (first.c + 0.5) * g.cell, g.offY + (first.r + 0.5) * g.cell, g.cell * 0.12, 0, Math.PI * 2);
+      ctx.arc(g.offX + (first.c + 0.5) * g.cellW, g.offY + (first.r + 0.5) * g.cellH, g.cell * 0.12, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = '#ef4444';
       ctx.beginPath();
-      ctx.arc(g.offX + (lastP.c + 0.5) * g.cell, g.offY + (lastP.r + 0.5) * g.cell, g.cell * 0.12, 0, Math.PI * 2);
+      ctx.arc(g.offX + (lastP.c + 0.5) * g.cellW, g.offY + (lastP.r + 0.5) * g.cellH, g.cell * 0.12, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
@@ -760,7 +798,8 @@ Page({
     ctx.beginPath();
     ctx.rect(0, 0, w, h * eased);
     ctx.clip();
-    artwork.drawPicture(ctx, w, h, this.challengeMode ? 3 : this.levelIndex);
+    const gridDrawn = artwork.drawGridPicture(ctx, w, h, this._winGrid, this.challengeMode ? 3 : this.levelIndex);
+    if (!gridDrawn) artwork.drawPicture(ctx, w, h, this.challengeMode ? 3 : this.levelIndex);
     ctx.restore();
 
     if (p < 1) {
@@ -794,8 +833,8 @@ Page({
     if (!pt || !this.puzzle) return null;
     const g = this._computeGeom();
     if (!(g.cell > 0)) return null;
-    const c = Math.floor((pt.x - g.offX) / g.cell);
-    const r = Math.floor((pt.y - g.offY) / g.cell);
+    const c = Math.floor((pt.x - g.offX) / g.cellW);
+    const r = Math.floor((pt.y - g.offY) / g.cellH);
     if (r < 0 || r >= g.rows || c < 0 || c >= g.cols) return null;
     return { r, c };
   },
@@ -808,10 +847,10 @@ Page({
     if (!last) return false;
     const g = this._computeGeom();
     if (!(g.cell > 0)) return false;
-    const x0 = g.offX + (last.c + 0.5) * g.cell;
-    const y0 = g.offY + (last.r + 0.5) * g.cell;
-    const x1 = g.offX + (target.c + 0.5) * g.cell;
-    const y1 = g.offY + (target.r + 0.5) * g.cell;
+    const x0 = g.offX + (last.c + 0.5) * g.cellW;
+    const y0 = g.offY + (last.r + 0.5) * g.cellH;
+    const x1 = g.offX + (target.c + 0.5) * g.cellW;
+    const y1 = g.offY + (target.r + 0.5) * g.cellH;
     const dx = x1 - x0;
     const dy = y1 - y0;
     const dist = Math.sqrt(dx * dx + dy * dy);
@@ -822,8 +861,8 @@ Page({
     for (let i = 1; i <= steps; i++) {
       const px = x0 + (dx * i) / steps;
       const py = y0 + (dy * i) / steps;
-      const fc = (px - g.offX) / g.cell;
-      const fr = (py - g.offY) / g.cell;
+      const fc = (px - g.offX) / g.cellW;
+      const fr = (py - g.offY) / g.cellH;
       if (Math.abs(fc - Math.round(fc)) < eps && Math.abs(fr - Math.round(fr)) < eps) continue;
       const c = Math.floor(fc);
       const r = Math.floor(fr);
@@ -1008,6 +1047,7 @@ Page({
       }
     }
     eng.status = 'won';
+    this._winGrid = this._buildGrid();
     sound.playWin();
     // 等 artOverlay 里的 canvas 渲染出来后再取节点开始动画（setData 回调在视图渲染后触发）
     this.setData({

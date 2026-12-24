@@ -142,6 +142,7 @@
 
 .boardWrap {
   flex: 1;
+  min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -153,8 +154,8 @@
 }
 
 .board {
-  width: 680rpx;
-  height: 680rpx;
+  width: 100%;
+  height: 100%;
 }
 
 .hint {

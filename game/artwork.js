@@ -286,8 +286,109 @@ function createFireworks(w, h) {
   };
 }
 
+// 第 step 步（从 1 开始）连上后的颜色：与棋盘上格子一致（彩虹渐变、柔和浅色）
+function stepColor(step, total) {
+  const t = total > 1 ? (step - 1) / (total - 1) : 0;
+  const hue = Math.round(8 + t * 300) % 360;
+  return 'hsl(' + hue + ', 68%, 66%)';
+}
+
+// 用连线后的格子颜色拼成一幅马赛克风景画。
+// grid: 二维数组，value 为每格上的数字（1..total）；空格使用动态填充的数字。
+// 返回是否成功绘制（无有效网格时返回 false，调用方可用 drawPicture 兜底）。
+function drawGridPicture(ctx, w, h, grid, levelIndex) {
+  if (!grid || !grid.length || !grid[0] || !grid[0].length) return false;
+  const rows = grid.length;
+  const cols = grid[0].length;
+  const total = rows * cols;
+  const idx = (((levelIndex | 0) % THEMES.length) + THEMES.length) % THEMES.length;
+  const th = THEMES[idx];
+  const rand = seeded((levelIndex + 1) * 7919 + 101);
+
+  // 第一层：马赛克拼图。每格颜色即它连线后变成的颜色，按风景左右对称排列，
+  // 再叠加柔光/暗角，让整幅“由格子拼成”的画面有风景画的层次感。
+  const cellW = w / cols;
+  const cellH = h / rows;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      // 左右镜像，使色带在画面中形成对称的“山峦/湖面”轮廓
+      const mc = c < cols / 2 ? c : cols - 1 - c;
+      const step = Math.max(1, Math.min(total, parseInt(grid[r][mc], 10) || 0));
+      const x = c * cellW;
+      const y = r * cellH;
+      // 边缘留极细分隔线，让“拼图/方块”感更明确
+      const gap = Math.max(1, Math.min(cellW, cellH) * 0.04);
+      ctx.fillStyle = stepColor(step, total);
+      ctx.fillRect(x + gap / 2, y + gap / 2, cellW - gap, cellH - gap);
+
+      // 高光与阴影：上方偏亮、下方偏暗，模拟受光
+      const light = (r / Math.max(1, rows - 1));
+      ctx.fillStyle = 'rgba(255,255,255,' + (0.28 * (1 - light)).toFixed(3) + ')';
+      ctx.fillRect(x + gap / 2, y + gap / 2, cellW - gap, cellH * 0.32);
+      ctx.fillStyle = 'rgba(40,30,20,' + (0.18 * light).toFixed(3) + ')';
+      ctx.fillRect(x + gap / 2, y + cellH * 0.68, cellW - gap, cellH * 0.32 - gap / 2);
+    }
+  }
+
+  // 第二层：风景元素（太阳、飞鸟、花丛、水波），以半透明叠在马赛克上
+  const sunR = Math.min(w, h) * 0.1;
+  const sunX = w * (0.2 + rand() * 0.6);
+  const sunY = h * (0.14 + rand() * 0.12);
+  try {
+    const glow = ctx.createRadialGradient(sunX, sunY, sunR * 0.3, sunX, sunY, sunR * 3.2);
+    glow.addColorStop(0, 'rgba(255, 248, 220, 0.75)');
+    glow.addColorStop(1, 'rgba(255, 248, 220, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, sunR * 3.2, 0, Math.PI * 2);
+    ctx.fill();
+  } catch (e) {}
+  ctx.fillStyle = 'rgba(255, 250, 230, 0.9)';
+  ctx.beginPath();
+  ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+  ctx.lineWidth = 2;
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 5; i++) {
+    const bx = w * (0.12 + rand() * 0.76);
+    const by = h * (0.16 + rand() * 0.22);
+    const s = Math.min(w, h) * (0.02 + rand() * 0.015);
+    ctx.beginPath();
+    ctx.moveTo(bx - s, by);
+    ctx.quadraticCurveTo(bx - s * 0.4, by - s * 0.7, bx, by);
+    ctx.quadraticCurveTo(bx + s * 0.4, by - s * 0.7, bx + s, by);
+    ctx.stroke();
+  }
+
+  for (let i = 0; i < 22; i++) {
+    const fx = rand() * w;
+    const fy = h * (0.72 + rand() * 0.26);
+    const fr = Math.max(2, Math.min(w, h) * (0.008 + rand() * 0.012));
+    ctx.globalAlpha = 0.55;
+    ctx.fillStyle = idx === 3 ? '#fff0f4' : '#ffffff';
+    ctx.beginPath();
+    ctx.arc(fx, fy, fr, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // 第三层：柔和暗角
+  try {
+    const vig = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.38, w / 2, h / 2, Math.max(w, h) * 0.75);
+    vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    vig.addColorStop(1, 'rgba(40, 30, 40, 0.28)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, w, h);
+  } catch (e) {}
+  return true;
+}
+
 module.exports = {
   drawPicture,
+  drawGridPicture,
+  stepColor,
   createFireworks,
   THEMES,
 };
