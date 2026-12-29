@@ -7,6 +7,7 @@ const generator = require('../../game/generator.js');
 const { Engine } = require('../../game/engine.js');
 const { findNextHint } = require('../../game/solver.js');
 const artwork = require('../../game/artwork.js');
+const { resolveDragCell } = require('../../game/drag.js');
 const scoring = require('../../game/scoring.js');
 const storage = require('../../utils/storage.js');
 const sound = require('../../utils/sound.js');
@@ -839,6 +840,18 @@ Page({
     return { r, c };
   },
 
+  // 触摸点的连续网格坐标（以格为单位），用于拖动时的防误触解析
+  _touchToGrid(touch) {
+    const pt = this._getTouchPoint(touch);
+    if (!pt || !this.puzzle) return null;
+    const g = this._computeGeom();
+    if (!(g.cell > 0)) return null;
+    return {
+      fc: (pt.x - g.offX) / g.cellW,
+      fr: (pt.y - g.offY) / g.cellH,
+    };
+  },
+
   _dragToCell(target) {
     const eng = this.engine;
     this._dragMistake = false;
@@ -944,7 +957,10 @@ Page({
       this._sync();
       this.draw();
     } else if (this.engine.status === 'playing') {
-      const moved = this._dragToCell(cell);
+      const grid = this._touchToGrid(t);
+      const target = grid ? resolveDragCell(this.engine, grid.fc, grid.fr) : null;
+      if (!target) return;
+      const moved = this._dragToCell(target);
       this._handleDragResult(moved);
     }
   },
@@ -995,9 +1011,12 @@ Page({
     if (!this.engine || this.engine.status !== 'playing') return;
     const t = e.touches && e.touches[0];
     if (!t) return;
-    const cell = this._touchToCell(t);
-    if (!cell) return;
-    const moved = this._dragToCell(cell);
+    const grid = this._touchToGrid(t);
+    if (!grid) return;
+    // 拖动模式的落点解析：斜向越过正交格时优先连斜角目标，避免误触旁边格子
+    const target = resolveDragCell(this.engine, grid.fc, grid.fr);
+    if (!target) return;
+    const moved = this._dragToCell(target);
     this._handleDragResult(moved);
   },
 

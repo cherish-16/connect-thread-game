@@ -8,6 +8,7 @@ const generator = require('../game/generator.js');
 const { Engine } = require('../game/engine.js');
 const { findNextHint } = require('../game/solver.js');
 const artwork = require('../game/artwork.js');
+const { resolveDragCell } = require('../game/drag.js');
 const scoring = require('../game/scoring.js');
 const storage = require('../utils/storage.js');
 const sound = require('../utils/sound.js');
@@ -236,6 +237,19 @@ class PlayScene {
     const r = Math.floor((y - g.offY) / g.cellH);
     if (r < 0 || r >= g.rows || c < 0 || c >= g.cols) return null;
     return { r, c };
+  }
+
+  // 指针的连续网格坐标（以格为单位），用于拖动时的防误触解析
+  _pointToGrid(x, y) {
+    if (!this.puzzle) return null;
+    const board = this._layout().board;
+    if (x < board.x || x > board.x + board.w || y < board.y || y > board.y + board.h) return null;
+    const g = this._computeGeom(board);
+    if (!(g.cell > 0)) return null;
+    return {
+      fc: (x - g.offX) / g.cellW,
+      fr: (y - g.offY) / g.cellH,
+    };
   }
 
   // ---------- 每帧更新 ----------
@@ -797,7 +811,10 @@ class PlayScene {
       this._addConnectEffects(cell.r, cell.c);
       sound.playConnect(1);
     } else if (eng.status === 'playing') {
-      const moved = this._dragToCell(cell);
+      const grid = this._pointToGrid(x, y);
+      const target = grid ? resolveDragCell(eng, grid.fc, grid.fr) : null;
+      if (!target) return;
+      const moved = this._dragToCell(target);
       this._handleDragResult(moved);
     }
   }
@@ -806,7 +823,10 @@ class PlayScene {
     if (this.inputMode === 'click') return;
     if (!this.engine || this.engine.status !== 'playing') return;
     if (this.challengeMode && !this.numbersHidden) return;
-    const cell = this._pointToCell(x, y);
+    const grid = this._pointToGrid(x, y);
+    if (!grid) return;
+    // 拖动模式的落点解析：斜向越过正交格时优先连斜角目标，避免误触旁边格子
+    const cell = resolveDragCell(this.engine, grid.fc, grid.fr);
     if (!cell) return;
     const moved = this._dragToCell(cell);
     this._handleDragResult(moved);

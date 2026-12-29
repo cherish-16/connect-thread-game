@@ -10,7 +10,7 @@
 - 一笔连到 M 即过关；连错了（走进死路或松手）不会直接结束，可以点上一格、拖回上一格或点右上角「撤销」退回，再重新连。
 - 两种操作模式（游戏页右上角按钮可切换，默认点击模式）：
   - **点击模式**：依次点击数字 1、2、3… 即可连线（适合电脑鼠标/手机点按），点上一格可撤销。
-  - **拖动模式**：按住数字 1 不放，拖到下一个数字格继续连线，拖回上一格撤销。
+  - **拖动模式**：按住数字 1 不放，拖到下一个数字格继续连线，拖回上一格撤销。斜向拖动时带有防误触容错：手指擦过旁边格子靠边区域时会优先连接斜角的正确目标（斜角不可走时先等待，等手指深入旁边格子中心再确认），避免斜着连时误连隔壁格子。
 - 初始格子均为白色；每连上一格会变色（彩虹渐变）、有弹跳 + 光环反馈并播放音效（音高随步数升高，WebAudio 实时合成，无音频文件）。
 - 界面采用浅色治愈风（米白底色 + 柔和暖橙/淡紫/天蓝点缀，白色圆角卡片），整体轻松柔和。
 - 全部连完后播放全屏过关图片揭示动画 + 烟花，并弹出「恭喜过关！」弹窗，提供「下一关」和「返回主菜单」按钮。过关图片由连线后的格子颜色拼接而成：每格使用它连上后变成的颜色，左右镜像排布，再叠加太阳、飞鸟、花丛、暗角等风景元素，形成一幅由棋盘拼出的马赛克风景画。
@@ -58,6 +58,7 @@ config/levels.js                    关卡配置（rows, cols, k, timeLimit）
 config/challenge.js                 挑战关卡（记忆模式）配置
 game/generator.js                   随机棋盘生成 + 校验
 game/engine.js                      连线规则状态机（纯逻辑，可单测）
+game/drag.js                        拖动落点解析（斜向防误触）
 game/solver.js                      提示求解器
 game/artwork.js                     过关风景画与烟花绘制
 game/scoring.js                     星级评定与体力返还规则
@@ -84,5 +85,5 @@ docs/superpowers/specs/             设计文档
 ## 运行测试
 
 ```bash
-node --test tests/generator.test.js tests/engine.test.js tests/solver.test.js tests/game-page.test.js tests/artwork.test.js tests/stamina.test.js tests/levels-page.test.js tests/minigame.test.js tests/douyin.test.js
+node --test tests/generator.test.js tests/engine.test.js tests/solver.test.js tests/game-page.test.js tests/artwork.test.js tests/stamina.test.js tests/levels-page.test.js tests/minigame.test.js tests/douyin.test.js tests/drag.test.js
 ```
